@@ -1,5 +1,8 @@
 textual==8.2.6
 
+# Tests
+pytest==9.0.3
+
 # Dependencias transitivas de Textual
 linkify-it-py==2.1.0
 markdown-it-py==4.2.0
