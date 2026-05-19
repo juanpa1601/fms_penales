@@ -44,7 +44,7 @@ class Portero(JugadorBase):
         print("\n=== SERVIDOR PORTERO — FSM Penales ===")
         print(f"Escuchando en {Protocolo.HOST_DEFAULT}:{Protocolo.PUERTO_DEFAULT}\n")
         self._tablero.imprimir(self._goles, self._tapadas, self._tiros)
-        self.__conexion_servidor.iniciar(Protocolo.HOST_DEFAULT, Protocolo.PUERTO_DEFAULT)
+        self.__conexion_servidor.iniciar(Protocolo.HOST_SERVIDOR, Protocolo.PUERTO_DEFAULT)
         print("\nJuego iniciado. Esperando tiros...\n")
 
     def estado_dfa_display(self) -> str:

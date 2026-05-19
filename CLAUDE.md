@@ -6,15 +6,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 El sistema requiere dos terminales simultáneas. El servidor debe iniciarse primero.
 
+### Modo TUI (Textual — recomendado)
+
 ```bash
-# Terminal 1 — servidor (pide 12 posiciones del portero, luego espera conexión)
+# Requiere: pip install textual
+
+# Terminal 1 — servidor con interfaz gráfica en terminal
+python tui_server_portero.py
+
+# Terminal 2 — cliente con interfaz gráfica en terminal
+python tui_client_pateador.py
+```
+
+### Modo CLI (solo biblioteca estándar)
+
+```bash
+# Terminal 1 — servidor
 python fsm_server_portero.py
 
-# Terminal 2 — cliente (pide host/puerto, luego pide coordenadas interactivamente)
+# Terminal 2 — cliente
 python fsm_client_pateador.py
 ```
 
-No hay dependencias externas; solo la biblioteca estándar de Python 3.10+.
+**Dependencias**: CLI usa solo stdlib de Python 3.10+. TUI requiere `textual` (`pip install textual`).
+
+### Juego entre equipos distintos (red local o internet)
+
+El servidor siempre escucha en `0.0.0.0` (todas las interfaces). El cliente necesita la IP del servidor:
+- **Red local**: usar la IP local del servidor (ej. `192.168.1.x`)
+- **Internet**: el servidor necesita port forwarding en el puerto 5000, o usar una VPN como Tailscale/ZeroTier
 
 ## Arquitectura
 
@@ -48,8 +68,10 @@ core/red.py         → ConexionBase (ABC, ISP: solo iniciar/cerrar)
                        ├── ClienteTCP   (connect/enviar_simbolo/recibir_respuesta)
                        └── JugadorBase  (ABC, bucle ejecutar_juego() compartido)
 
-fsm_server_portero.py → Portero(JugadorBase) + main()
-fsm_client_pateador.py → Pateador(JugadorBase) + main()
+fsm_server_portero.py  → Portero(JugadorBase) + main()     (CLI)
+fsm_client_pateador.py → Pateador(JugadorBase) + main()     (CLI)
+tui_server_portero.py  → PorteroApp(App) + main()           (TUI Textual)
+tui_client_pateador.py → PateadorApp(App) + main()          (TUI Textual)
 ```
 
 ### DFA del portero

@@ -44,6 +44,7 @@ class Protocolo:
     NUM_TIROS: int = 5
     GOLES_PARA_GANAR: int = 3
     HOST_DEFAULT: str = "localhost"
+    HOST_SERVIDOR: str = "0.0.0.0"
     PUERTO_DEFAULT: int = 5000
     BUFFER_SIZE: int = 1024
 

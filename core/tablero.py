@@ -105,3 +105,28 @@ class Tablero:
     ) -> None:
         """Imprime el tablero en consola. Delega la construcción del string a renderizar()."""
         print(self.renderizar(goles, tapadas, tiros, estado_dfa))
+
+    def renderizar_markup(self) -> str:
+        """
+        Construye la cuadrícula con etiquetas Rich (para TUI Textual).
+        Las celdas se colorean: P=amarillo, G=verde, T=rojo, ~=gris.
+        Si mostrar_portero es False, las celdas PORTERO se muestran como LIBRE.
+        """
+        _markup: dict[CeldaEstado, str] = {
+            CeldaEstado.LIBRE: "[dim]~[/dim]",
+            CeldaEstado.PORTERO: "[bold yellow]P[/bold yellow]",
+            CeldaEstado.GOL: "[bold green]G[/bold green]",
+            CeldaEstado.TAPO: "[bold red]T[/bold red]",
+        }
+        lineas: list[str] = ["[bold]    1 2 3 4 5 6 7 8[/bold]", "  +-----------------+"]
+        for fila in Protocolo.FILAS:
+            celdas: list[str] = []
+            for col in Protocolo.COLUMNAS:
+                estado = self.__celdas[f"{fila}{col}"]
+                if estado == CeldaEstado.PORTERO and not self.__mostrar_portero:
+                    celdas.append(_markup[CeldaEstado.LIBRE])
+                else:
+                    celdas.append(_markup[estado])
+            lineas.append(f"  {fila}| {' '.join(celdas)} |")
+        lineas.append("  +-----------------+")
+        return "\n".join(lineas)
