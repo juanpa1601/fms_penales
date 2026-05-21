@@ -1,3 +1,8 @@
+# Modo web (recomendado)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Modo TUI (consola)
 textual==8.2.6
 
 # Tests

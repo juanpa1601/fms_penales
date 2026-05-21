@@ -4,9 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Ejecutar el proyecto
 
-El sistema requiere dos terminales simultáneas. El servidor debe iniciarse primero.
+### Modo Web (recomendado)
 
-### Modo TUI (Textual — recomendado)
+```bash
+pip install -r requirements.txt
+python web_main.py
+```
+
+Abrir `http://127.0.0.1:8000` en el navegador. Portero: «Crear partida» y compartir el código. Pateador: «Unirse» con el código (o `?codigo=XXX&rol=pateador` en la URL). En red LAN usar la IP de la máquina que ejecuta `web_main.py` (puerto 8000).
+
+### Modo TUI (Textual — dos terminales)
 
 ```bash
 # Requiere: pip install textual
@@ -72,6 +79,10 @@ fsm_server_portero.py  → Portero(JugadorBase) + main()     (CLI)
 fsm_client_pateador.py → Pateador(JugadorBase) + main()     (CLI)
 tui_server_portero.py  → PorteroApp(App) + main()           (TUI Textual)
 tui_client_pateador.py → PateadorApp(App) + main()          (TUI Textual)
+
+web/partida.py         → Partida, GestorSalas (salas WebSocket)
+web/servidor.py        → FastAPI + /ws
+web_main.py            → uvicorn en puerto 8000
 ```
 
 ### DFA del portero

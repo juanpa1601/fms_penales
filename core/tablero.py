@@ -106,6 +106,28 @@ class Tablero:
         """Imprime el tablero en consola. Delega la construcción del string a renderizar()."""
         print(self.renderizar(goles, tapadas, tiros, estado_dfa))
 
+    def estado_celdas(
+        self,
+        *,
+        mostrar_portero: bool | None = None,
+    ) -> dict[str, str]:
+        """
+        Exporta el estado de cada celda para APIs web (JSON).
+        Claves: coordenadas A1–D8; valores: libre | portero | gol | tapo.
+        """
+        revelar = (
+            self.__mostrar_portero
+            if mostrar_portero is None
+            else mostrar_portero
+        )
+        resultado: dict[str, str] = {}
+        for coord, estado in self.__celdas.items():
+            if estado == CeldaEstado.PORTERO and not revelar:
+                resultado[coord] = "libre"
+            else:
+                resultado[coord] = estado.name.lower()
+        return resultado
+
     def renderizar_markup(self) -> str:
         """
         Construye la cuadrícula con etiquetas Rich (para TUI Textual).
