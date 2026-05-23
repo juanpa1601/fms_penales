@@ -2,7 +2,7 @@
 
 Simulación de un shootout de penales jugado entre **dos computadoras** a través de una conexión TCP. Un jugador hace de **portero** (servidor) y el otro de **pateador** (cliente). La defensa del portero está modelada como un **Autómata Finito Determinista (DFA)** formal.
 
-Disponible en dos modos: interfaz de texto interactiva (TUI con Textual) y modo consola clásico (CLI sin dependencias externas).
+Disponible en **modo web** (recomendado), interfaz de texto interactiva (TUI con Textual) y modo consola clásico (CLI).
 
 ---
 
@@ -21,8 +21,9 @@ Disponible en dos modos: interfaz de texto interactiva (TUI con Textual) y modo 
 ## Requisitos
 
 - Python 3.10 o superior
-- Modo TUI: requiere instalar `textual` (incluido en `requirements.txt`)
-- Modo CLI: solo biblioteca estándar de Python
+- Modo web: `fastapi` y `uvicorn` (incluidos en `requirements.txt`)
+- Modo TUI: además `textual`
+- Modo CLI: solo biblioteca estándar de Python (sin `pip install` de extras)
 
 ---
 
@@ -49,9 +50,24 @@ pip install -r requirements.txt
 
 ## Cómo jugar
 
-El sistema necesita **dos terminales abiertas**. El servidor (portero) debe iniciarse primero.
+### Modo Web — navegador (recomendado)
 
-### Modo TUI — interfaz interactiva (recomendado)
+Un solo proceso sirve la interfaz a ambos jugadores (dos pestañas o dos dispositivos).
+
+```bash
+python web_main.py
+```
+
+Abre **http://127.0.0.1:8000** (o `http://<IP-del-servidor>:8000` en la red local).
+
+| Rol | Pasos |
+|-----|--------|
+| **Portero** | «Crear partida» → copiar código de sala → elegir **12 casillas** en la portería → «Confirmar defensa» |
+| **Pateador** | «Unirse» → ingresar código → clic en casillas para disparar |
+
+Enlace directo para el pateador: `http://host:8000/?codigo=ABC123&rol=pateador`
+
+### Modo TUI — dos terminales
 
 ```bash
 # Terminal 1: jugador que hace de portero
@@ -154,6 +170,11 @@ fms_penales/
 │   ├── tablero.py               # CeldaEstado, Tablero (cuadrícula 4×8)
 │   └── red.py                   # ConexionBase, ServidorTCP, ClienteTCP, JugadorBase
 │
+├── web/
+│   ├── partida.py               # Salas y estado de partida (WebSocket)
+│   ├── servidor.py              # FastAPI + /ws
+│   └── static/                  # HTML, CSS, JS (portería clickeable)
+├── web_main.py                  # Entrada modo web (puerto 8000)
 ├── tui_server_portero.py        # Servidor con TUI Textual (PorteroApp)
 ├── tui_client_pateador.py       # Cliente con TUI Textual (PateadorApp)
 ├── fsm_server_portero.py        # Servidor CLI (Portero)
@@ -184,21 +205,13 @@ abc.ABC
     └── Pateador         (fsm_client_pateador.py)
 ```
 
-### Flujo de comunicación TCP
+### Flujo de comunicación
 
-```
-Pateador (cliente)              Portero (servidor)
-        |                               |
-        |  ── "B7\n"  ──────────────>   |  recibir_simbolo()
-        |                               |  dfa.delta("B7")  →  MensajeProtocolo
-        |  <── "202:GOL\n"  ──────────  |  enviar_respuesta()
-        |                               |
-        |       ... hasta 5 tiros válidos o victoria/derrota anticipada ...
-```
+**Web (modo principal):** cada jugador mantiene un WebSocket a `/ws`. Los tiros se envían como JSON (`{"tipo":"disparar","coord":"B7"}`); el servidor aplica `PorteroDFA.delta()` y difunde el resultado a portero y pateador.
 
-- Una sola conexión TCP persiste durante toda la partida.
-- Todos los mensajes son texto plano UTF-8 terminado en `\n`.
-- Los tiros `404` y `409` no cuentan: el pateador puede volver a ingresar una coordenada sin que se descuente ninguno de los 5 tiros.
+**TCP (CLI/TUI):** texto plano `B7\n` → `202:GOL\n` en puerto 5000.
+
+En ambos modos los tiros `404` y `409` no cuentan hacia el límite de 5 tiros.
 
 ### Principios de diseño aplicados
 

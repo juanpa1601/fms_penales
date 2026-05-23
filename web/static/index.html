@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSM Penales</title>
+  <link rel="stylesheet" href="/static/css/estilos.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="fondo"></div>
+
+  <header class="cabecera">
+    <h1>FSM Penales</h1>
+    <p class="subtitulo">Shootout con autómata finito — portero vs pateador</p>
+  </header>
+
+  <main id="app">
+    <!-- Pantalla inicial -->
+    <section id="pantalla-inicio" class="panel">
+      <h2>Elige tu rol</h2>
+      <p class="ayuda">Dos jugadores: uno crea la partida (portero), el otro se une con el código (pateador). Pueden usar dos pestañas en la misma PC o dos dispositivos en la red.</p>
+      <div class="botones-rol">
+        <button type="button" id="btn-portero" class="btn btn-portero">Crear partida — Portero</button>
+        <button type="button" id="btn-pateador" class="btn btn-pateador">Unirse — Pateador</button>
+      </div>
+      <div id="form-unirse" class="form-unirse oculto">
+        <label for="inp-codigo">Código de sala</label>
+        <input type="text" id="inp-codigo" maxlength="6" placeholder="Ej: A3K9Z2" autocomplete="off" />
+        <button type="button" id="btn-unirse" class="btn btn-primario">Conectar</button>
+      </div>
+      <p id="msg-conexion" class="msg estado-oculto"></p>
+    </section>
+
+    <!-- Pantalla de juego -->
+    <section id="pantalla-juego" class="pantalla-juego oculto">
+      <aside class="barra-lateral">
+        <div class="tarjeta info-sala">
+          <span class="etiqueta">Sala</span>
+          <span id="codigo-sala" class="codigo-sala">——</span>
+          <button type="button" id="btn-copiar" class="btn-mini" title="Copiar código">Copiar</button>
+        </div>
+        <div class="tarjeta rol-badge">
+          <span id="rol-texto">—</span>
+        </div>
+        <div class="tarjeta marcador">
+          <div class="stat">
+            <span class="stat-val" id="stat-goles">0</span>
+            <span class="stat-lbl">Goles</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val" id="stat-tapadas">0</span>
+            <span class="stat-lbl">Tapadas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val" id="stat-tiros">0/5</span>
+            <span class="stat-lbl">Tiros</span>
+          </div>
+        </div>
+        <div id="panel-dfa" class="tarjeta panel-dfa oculto">
+          <span class="etiqueta">Estado DFA</span>
+          <span id="estado-dfa" class="dfa-val">q0</span>
+        </div>
+        <p id="mensaje-estado" class="mensaje-estado">Conectando…</p>
+        <div id="acciones-portero" class="acciones oculto">
+          <p class="ayuda-chica">Selecciona <strong>12</strong> casillas de defensa y confirma.</p>
+          <p id="contador-defensa" class="contador-defensa">0 / 12</p>
+          <button type="button" id="btn-confirmar-defensa" class="btn btn-primario" disabled>
+            Confirmar defensa
+          </button>
+        </div>
+      </aside>
+
+      <div class="area-porteria">
+        <div class="porteria-marco">
+          <div class="red-porteria"></div>
+          <div id="cuadricula" class="cuadricula" aria-label="Portería 4 por 8"></div>
+        </div>
+        <p id="leyenda-celdas" class="leyenda"></p>
+      </div>
+    </section>
+
+    <!-- Overlay fin de partida -->
+    <div id="overlay-fin" class="overlay oculto">
+      <div class="modal-fin">
+        <h2 id="titulo-fin">Fin del shootout</h2>
+        <p id="texto-fin"></p>
+        <button type="button" id="btn-nueva-partida" class="btn btn-primario">Volver al inicio</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <span>Σ = A1–D8 · 5 tiros · 3 goles para ganar · 404/409 no consumen tiro</span>
+  </footer>
+
+  <script src="/static/js/juego.js"></script>
+</body>
+</html>

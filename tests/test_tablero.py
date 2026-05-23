@@ -181,3 +181,22 @@ class TestRenderizarMarkup:
     def test_retorna_string(self):
         t = Tablero()
         assert isinstance(t.renderizar_markup(), str)
+
+
+class TestEstadoCeldasWeb:
+    def test_portero_visible_en_exportacion(self, tablero_servidor):
+        celdas = tablero_servidor.estado_celdas()
+        assert celdas["A1"] == "portero"
+        assert celdas["C3"] == "libre"
+
+    def test_portero_oculto_para_pateador(self, tablero_cliente):
+        celdas = tablero_cliente.estado_celdas()
+        assert celdas["A1"] == "libre"
+
+    def test_gol_y_tapo_en_exportacion(self):
+        t = Tablero()
+        t.marcar_gol("B3")
+        t.marcar_tapo("C5")
+        celdas = t.estado_celdas()
+        assert celdas["B3"] == "gol"
+        assert celdas["C5"] == "tapo"
