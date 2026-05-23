@@ -14,33 +14,40 @@
 
   <header class="cabecera">
     <h1>FSM Penales</h1>
-    <p class="subtitulo">Shootout con autómata finito — portero vs pateador</p>
+    <p class="subtitulo">UI web + protocolo TCP (host / puerto) — compatible entre equipos</p>
   </header>
 
   <main id="app">
-    <!-- Pantalla inicial -->
     <section id="pantalla-inicio" class="panel">
       <h2>Elige tu rol</h2>
-      <p class="ayuda">Dos jugadores: uno crea la partida (portero), el otro se une con el código (pateador). Pueden usar dos pestañas en la misma PC o dos dispositivos en la red.</p>
+      <p class="ayuda">
+        Portería 4×8 (A1–D8). El portero cubre <strong>12 casillas</strong> en secreto;
+        el pateador tiene <strong>5 tiros</strong> y gana con <strong>3 goles</strong>.
+        Cada disparo es una coordenada: gol si cae libre, tapada si el portero la tenía.
+      </p>
       <div class="botones-rol">
-        <button type="button" id="btn-portero" class="btn btn-portero">Crear partida — Portero</button>
-        <button type="button" id="btn-pateador" class="btn btn-pateador">Unirse — Pateador</button>
+        <button type="button" id="btn-portero" class="btn btn-portero">Portero — Servidor TCP</button>
+        <button type="button" id="btn-pateador" class="btn btn-pateador">Pateador — Cliente TCP</button>
       </div>
-      <div id="form-unirse" class="form-unirse oculto">
-        <label for="inp-codigo">Código de sala</label>
-        <input type="text" id="inp-codigo" maxlength="6" placeholder="Ej: A3K9Z2" autocomplete="off" />
-        <button type="button" id="btn-unirse" class="btn btn-primario">Conectar</button>
+
+      <div id="form-pateador" class="form-unirse oculto">
+        <label for="inp-host">Host del portero (IP en la red)</label>
+        <input type="text" id="inp-host" placeholder="192.168.1.10 o localhost" autocomplete="off" />
+        <label for="inp-puerto-pateador">Puerto TCP</label>
+        <input type="number" id="inp-puerto-pateador" min="1" max="65535" value="5000" />
+        <button type="button" id="btn-conectar-tcp" class="btn btn-primario">Conectar por TCP</button>
       </div>
+
       <p id="msg-conexion" class="msg estado-oculto"></p>
     </section>
 
-    <!-- Pantalla de juego -->
     <section id="pantalla-juego" class="pantalla-juego oculto">
       <aside class="barra-lateral">
         <div class="tarjeta info-sala">
-          <span class="etiqueta">Sala</span>
-          <span id="codigo-sala" class="codigo-sala">——</span>
-          <button type="button" id="btn-copiar" class="btn-mini" title="Copiar código">Copiar</button>
+          <span class="etiqueta">Conexión TCP</span>
+          <p id="texto-conexion" class="texto-conexion">—</p>
+          <ul id="lista-ips" class="lista-ips oculto"></ul>
+          <button type="button" id="btn-copiar" class="btn-mini oculto" title="Copiar host:puerto">Copiar</button>
         </div>
         <div class="tarjeta rol-badge">
           <span id="rol-texto">—</span>
@@ -65,10 +72,12 @@
         </div>
         <p id="mensaje-estado" class="mensaje-estado">Conectando…</p>
         <div id="acciones-portero" class="acciones oculto">
-          <p class="ayuda-chica">Selecciona <strong>12</strong> casillas de defensa y confirma.</p>
+          <p class="ayuda-chica">Marca <strong>12</strong> casillas de defensa.</p>
           <p id="contador-defensa" class="contador-defensa">0 / 12</p>
-          <button type="button" id="btn-confirmar-defensa" class="btn btn-primario" disabled>
-            Confirmar defensa
+          <label for="inp-puerto-portero">Puerto TCP de escucha</label>
+          <input type="number" id="inp-puerto-portero" min="1" max="65535" value="5000" />
+          <button type="button" id="btn-iniciar-tcp" class="btn btn-primario" disabled>
+            Iniciar servidor TCP
           </button>
         </div>
       </aside>
@@ -82,7 +91,6 @@
       </div>
     </section>
 
-    <!-- Overlay fin de partida -->
     <div id="overlay-fin" class="overlay oculto">
       <div class="modal-fin">
         <h2 id="titulo-fin">Fin del shootout</h2>
@@ -93,7 +101,7 @@
   </main>
 
   <footer class="pie">
-    <span>Σ = A1–D8 · 5 tiros · 3 goles para ganar · 404/409 no consumen tiro</span>
+    <span>TCP: tiro <code>B7\n</code> → respuesta <code>202:GOL\n</code> · Puerto por defecto 5000</span>
   </footer>
 
   <script src="/static/js/juego.js"></script>
