@@ -20,7 +20,7 @@ import uvicorn
 
 from web.servidor import app
 
-PUERTO_DEFAULT = 8000
+PUERTO_DEFAULT = 8080
 
 
 def _puerto_libre(host: str, puerto: int) -> bool:

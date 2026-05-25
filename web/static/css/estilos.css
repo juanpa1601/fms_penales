@@ -230,11 +230,46 @@ body {
   margin-bottom: 0.25rem;
 }
 
-.codigo-sala {
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.codigo-sala,
+.texto-conexion {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--acento);
+  margin: 0;
+}
+
+.lista-ips {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--texto-dim);
+}
+
+.lista-ips li {
+  margin-bottom: 0.25rem;
+}
+
+#acciones-portero input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  font-family: inherit;
+  border: 2px solid var(--verde-linea);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--texto);
+}
+
+.form-unirse input[type="number"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  font-family: inherit;
+  border: 2px solid var(--verde-linea);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--texto);
 }
 
 .info-sala {

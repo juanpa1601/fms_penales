@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python web_main.py
 ```
 
-Abrir `http://127.0.0.1:8000` en el navegador. Portero: «Crear partida» y compartir el código. Pateador: «Unirse» con el código (o `?codigo=XXX&rol=pateador` en la URL). En red LAN usar la IP de la máquina que ejecuta `web_main.py` (puerto 8000).
+Abrir `http://127.0.0.1:8000` en el navegador (no `0.0.0.0`). Portero: UI web + servidor TCP en puerto 5000 (configurable). Pateador: UI web + conexión TCP al host/puerto del portero (igual que `fsm_client`). Cada equipo corre su propio `web_main.py`; el juego entre equipos es por TCP, no por códigos de sala.
 
 ### Modo TUI (Textual — dos terminales)
 
@@ -80,9 +80,10 @@ fsm_client_pateador.py → Pateador(JugadorBase) + main()     (CLI)
 tui_server_portero.py  → PorteroApp(App) + main()           (TUI Textual)
 tui_client_pateador.py → PateadorApp(App) + main()          (TUI Textual)
 
-web/partida.py         → Partida, GestorSalas (salas WebSocket)
-web/servidor.py        → FastAPI + /ws
-web_main.py            → uvicorn en puerto 8000
+web/estado.py          → EstadoJuego (contadores + tablero)
+web/tcp_sesion.py      → SesionPorteroTCP / SesionPateadorTCP (puente UI↔TCP)
+web/servidor.py        → FastAPI + /ws + /api/info-red
+web_main.py            → uvicorn puerto 8000 (solo interfaz; juego TCP en 5000)
 ```
 
 ### DFA del portero

@@ -52,20 +52,22 @@ pip install -r requirements.txt
 
 ### Modo Web — navegador (recomendado)
 
-Un solo proceso sirve la interfaz a ambos jugadores (dos pestañas o dos dispositivos).
+Cada equipo ejecuta **su propio** `python web_main.py` (interfaz en el puerto 8000).
+El **juego entre equipos** usa el mismo **TCP** que el modo CLI (`fsm_*`): puerto **5000** por defecto.
 
 ```bash
 python web_main.py
+# Abrir http://127.0.0.1:8000  (no usar 0.0.0.0 en el navegador)
 ```
-
-Abre **http://127.0.0.1:8000** (o `http://<IP-del-servidor>:8000` en la red local).
 
 | Rol | Pasos |
 |-----|--------|
-| **Portero** | «Crear partida» → copiar código de sala → elegir **12 casillas** en la portería → «Confirmar defensa» |
-| **Pateador** | «Unirse» → ingresar código → clic en casillas para disparar |
+| **Portero (equipo A)** | «Portero» → 12 casillas → puerto TCP (ej. 5000) → «Iniciar servidor TCP» → compartir **IP:puerto** con el rival |
+| **Pateador (equipo B)** | «Pateador» → host = IP del PC del portero, puerto = 5000 → «Conectar por TCP» → disparar en la cuadrícula |
 
-Enlace directo para el pateador: `http://host:8000/?codigo=ABC123&rol=pateador`
+**Interoperabilidad:** el pateador web de un equipo puede jugar contra el portero CLI/TUI/web de otro, si respetan el protocolo (`B7\n` → `202:GOL\n`).
+
+Enlace rápido pateador: `http://localhost:8000/?rol=pateador&host=192.168.1.10&puerto=5000`
 
 ### Modo TUI — dos terminales
 
@@ -171,8 +173,9 @@ fms_penales/
 │   └── red.py                   # ConexionBase, ServidorTCP, ClienteTCP, JugadorBase
 │
 ├── web/
-│   ├── partida.py               # Salas y estado de partida (WebSocket)
-│   ├── servidor.py              # FastAPI + /ws
+│   ├── estado.py                # Contadores y snapshot JSON del tablero
+│   ├── tcp_sesion.py            # Puente UI web ↔ protocolo TCP
+│   ├── servidor.py              # FastAPI + /ws + /api/info-red
 │   └── static/                  # HTML, CSS, JS (portería clickeable)
 ├── web_main.py                  # Entrada modo web (puerto 8000)
 ├── tui_server_portero.py        # Servidor con TUI Textual (PorteroApp)
@@ -207,11 +210,11 @@ abc.ABC
 
 ### Flujo de comunicación
 
-**Web (modo principal):** cada jugador mantiene un WebSocket a `/ws`. Los tiros se envían como JSON (`{"tipo":"disparar","coord":"B7"}`); el servidor aplica `PorteroDFA.delta()` y difunde el resultado a portero y pateador.
+**Web:** el navegador habla con tu `web_main.py` por WebSocket (solo UI). El backend del portero **escucha TCP** y el del pateador **conecta por TCP** al rival — mismo formato que abajo.
 
-**TCP (CLI/TUI):** texto plano `B7\n` → `202:GOL\n` en puerto 5000.
+**CLI / TUI / web (entre equipos):** texto plano `B7\n` → `202:GOL\n` en el puerto acordado (por defecto **5000**). El portero hace bind en `0.0.0.0`.
 
-En ambos modos los tiros `404` y `409` no cuentan hacia el límite de 5 tiros.
+Los tiros `404` y `409` no cuentan hacia el límite de 5 tiros.
 
 ### Principios de diseño aplicados
 
