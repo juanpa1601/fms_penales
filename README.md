@@ -4,6 +4,10 @@ Simulación de un shootout de penales jugado entre **dos computadoras** a travé
 
 Disponible en **modo web** (recomendado), interfaz de texto interactiva (TUI con Textual) y modo consola clásico (CLI).
 
+**Tecnologías:** Python 3.10+, sockets TCP (biblioteca estándar), FastAPI + WebSocket, Uvicorn, Textual, pytest.
+
+**Contexto:** proyecto académico en equipo para demostrar de forma teórico-práctica el uso de autómatas finitos deterministas.
+
 ---
 
 ## Índice
@@ -184,12 +188,11 @@ fms_penales/
 ├── fsm_client_pateador.py       # Cliente CLI (Pateador)
 │
 ├── tests/
-│   ├── test_protocolo.py        # 33 tests: alfabeto, validadores, mensajes
+│   ├── test_protocolo.py        # 34 tests: alfabeto, validadores, mensajes
 │   ├── test_automata.py         # 33 tests: DFA, transiciones, límites
-│   └── test_tablero.py          # 27 tests: marcado, renderizado, markup
+│   └── test_tablero.py          # 29 tests: marcado, renderizado, markup
 │
-├── requirements.txt
-└── venv/
+└── requirements.txt
 ```
 
 ### Jerarquía de clases
@@ -240,7 +243,7 @@ pytest tests/ -v
 pytest tests/test_automata.py -v
 ```
 
-Los tests cubren únicamente lógica pura (sin sockets):
+Los tests cubren únicamente lógica pura, sin sockets. Son 96 en total y pasan localmente con Python 3.14:
 
 | Archivo | Qué verifica |
 |---|---|
